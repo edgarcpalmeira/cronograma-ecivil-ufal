@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cronograma 2027.1 · Engenharia Civil · CTEC UFAL Maceió</title>
+<meta name="claude:search" content="Montador de grade horária (cronograma) do semestre 2027.1 para Engenharia Civil da UFAL (Centro de Tecnologia, Maceió). Busca turmas por período, lê o histórico em PDF do SIGAA no próprio aparelho para esconder disciplinas já pagas e mostrar o que falta, monta a grade semanal de segunda a sábado, destaca choques de horário e soma a carga horária.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Mulish:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--azul:#144a8d;--azul-esc:#0e3566;--lagoa:#0095da;
+--bg:#eceff3;--card:#fff;--soft:#e2e7ee;--ink:#142033;--mut:#4d5b70;--line:#cfd7e2;--acc:#144a8d;--accbg:#e4eefa;--warn:#a84300;--warnbg:#ffecd9;--ok:#176b43;--okbg:#dff3e8;--amb:#00597f;--ambbg:#dbf1fb}
+:root[data-eff=dark]{color-scheme:dark;--bg:#0e1520;--card:#152133;--soft:#1b2a40;--ink:#e8eef7;--mut:#9fb0c8;--line:#2b3c56;--acc:#5aa9e6;--accbg:#16314f;--warn:#ffb27a;--warnbg:#4a2a12;--ok:#6fd6a3;--okbg:#12392a;--amb:#7fd0f5;--ambbg:#0f3a52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Mulish,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Mulish,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+::selection{background:var(--lagoa);color:#fff}
+:focus-visible{outline:3px solid var(--lagoa);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+/* cabeçalho: azul UFAL, curvas de nível da lagoa, onda ciano, faixa vermelha */
+.top{position:relative;background:var(--azul);color:#fff;padding:26px max(4vw,16px) 40px;overflow:hidden}
+.top svg.cn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top svg.cn use{fill:none;stroke:#fff;stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}
+.top>*:not(svg){position:relative}
+.top h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;letter-spacing:-.01em}
+.top .sub{margin:8px 0 0;font:600 clamp(15px,2.2vw,19px)/1.3 Montserrat,sans-serif;color:#d5e6fb}
+.stats{display:flex;flex-wrap:wrap;margin:22px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.35);max-width:620px}
+.stats div{flex:1 1 110px;padding:10px 14px 0 0;margin-right:14px;border-right:1px solid rgba(255,255,255,.25);font-size:13px;color:#d5e6fb}
+.stats div:last-child{border-right:0;margin-right:0}
+.stats dt{order:2;margin:0}.stats dd{order:1;margin:0;font:800 26px/1.1 Montserrat,sans-serif;color:#fff}
+.stats div{display:flex;flex-direction:column}
+.stats .bad dd{color:#ffd9b0}
+.top>.tema{position:absolute;top:14px;right:max(4vw,16px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;padding:0;z-index:2}
+.tema:hover{background:rgba(255,255,255,.22)}
+.tema svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-eff=dark] .tema .sol,:root:not([data-eff=dark]) .tema .lua{display:none}
+.onda{position:absolute;left:0;right:0;bottom:-1px;height:22px;width:100%;display:block}
+.cred{background:var(--azul-esc);color:#d5e6fb;padding:10px max(4vw,16px);font-size:14px}
+.cred b{font-weight:700;color:#fff}
+.tabs{display:none;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0}
+.tabs button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;padding:24px max(4vw,16px) 56px;max-width:1500px;margin:0 auto}
+@media(max-width:979px){.tabs{display:flex}main{grid-template-columns:minmax(0,1fr)}main[data-v=lista] #gradeP,main[data-v=grade] #listaP{display:none}}
+.panel h2{font-size:22px;margin-bottom:12px}
+/* histórico */
+.hist{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px;margin-bottom:22px}
+.hist h2{font-size:19px;margin-bottom:6px}
+.hist p{margin:0 0 12px;font-size:14px;color:var(--mut);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--azul);border-color:var(--azul);color:#fff}.btn.pri:hover{background:var(--azul-esc)}
+.btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hist.drag{outline:2px dashed var(--lagoa);outline-offset:3px}
+.hist .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hist h3{font-size:15px;margin:16px 0 6px}
+.res{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.res li .ti{grid-column:1;font-size:13px;color:var(--mut)}
+.tag{font:700 12px Montserrat,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.amb{background:var(--ambbg);color:var(--amb)}.tag.eq{font-size:11px;padding:1px 7px;background:transparent;border:1px solid var(--line);color:var(--mut);cursor:help}
+.tag.mut{background:var(--soft);color:var(--mut)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.ck input{width:22px;height:22px;accent-color:var(--azul)}
+.hint{font-size:13px;color:var(--mut)}
+.err{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:700}
+.pagaS{opacity:.55}.pagaS:hover,.pagaS:focus-within{opacity:1}
+.nota{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;color:var(--mut);max-width:62ch}
+.nota svg{width:16px;height:16px;flex:none;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bloco{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:28px 0 -10px;padding-top:0}
+.bloco:first-child{margin-top:18px}
+.find{display:flex;gap:8px;flex-wrap:wrap}
+.find input[type=search]{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:thin}
+.chips button{flex:none;min-height:40px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.opt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);min-height:40px}
+.opt input{width:20px;height:20px;accent-color:var(--azul)}
+.per{margin-top:24px}
+.per>h3{font-size:18px;padding-bottom:6px;border-bottom:2px solid var(--azul);display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--acc)}
+.per>h3 span{font:600 13px Mulish,sans-serif;color:var(--mut)}
+.dis{padding:12px 0;border-bottom:1px solid var(--line)}
+.dis .nm{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dis .cd{font-size:13px;color:var(--mut)}
+.tl{display:grid;gap:6px;margin-top:8px}
+.t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+.t:hover{border-color:var(--acc)}
+.t .tn{font:700 14px Montserrat,sans-serif;grid-row:span 2;align-self:center}
+.t .tw{font-weight:700;font-size:15px}
+.t .ti{font-size:13px;color:var(--mut)}
+.t.on{border-width:2px;padding:8px 10px}
+.t .x{grid-column:2;font-size:13px;font-weight:700;color:var(--warn)}
+.empty{padding:20px 0;color:var(--mut)}
+#gradeP{align-self:start}
+@media(min-width:980px){#gradeP{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;padding-right:4px;scrollbar-width:thin}}
+.gtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.gtools h2{margin:0 auto 0 0}
+/* grade: planta quadriculada com régua de cotas */
+.grid{display:grid;grid-template-columns:46px repeat(6,minmax(0,1fr));grid-template-rows:32px repeat(6,minmax(40px,auto)) 18px repeat(6,minmax(40px,auto));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.grid .dh{font:700 13px Montserrat,sans-serif;text-align:center;align-self:stretch;display:grid;place-items:center;background:var(--accbg);color:var(--acc)}
+.grid .dh:first-child{background:var(--accbg)}
+.grid .hh{font-size:11px;line-height:1.15;color:var(--mut);display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:6px;background:var(--card);border-right:3px double var(--line)}
+.grid .hh b{color:var(--ink);font:700 12px Montserrat,sans-serif}
+.grid .c{background:var(--card);border:0;padding:0;min-height:40px}
+.grid .c:hover{background:var(--accbg)}
+.grid .c.ac,.blk.ac{outline:3px solid var(--lagoa);outline-offset:-3px}
+.grid .br{grid-column:1/-1;font-size:11px;color:var(--mut);text-align:center;line-height:18px;background:var(--soft);letter-spacing:.08em;text-transform:uppercase}
+#slot{margin-top:14px}
+#slot .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#slot h3{font-size:17px}
+#slot .pl{font-size:12px;color:var(--mut);font-weight:700}
+.blk{cursor:pointer;margin:2px;border-radius:6px;padding:4px 6px;font-size:12px;line-height:1.2;overflow:hidden;z-index:1;border:0;text-align:left;display:flex;flex-direction:column;gap:2px}
+.blk b{font:700 12px Montserrat,sans-serif}
+.blk span{font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow-wrap:break-word;hyphens:auto;font-size:11px}
+.blk.cf{background:repeating-linear-gradient(135deg,var(--warnbg) 0 6px,transparent 6px 12px),var(--warnbg);color:var(--warn);outline:2px solid var(--warn);outline-offset:-2px}
+.k0{background:#d3e3f8;color:#0f3263}:root[data-eff=dark] .k0{background:#1f4170;color:#dcebff}
+.k1{background:#c9eefa;color:#07445e}:root[data-eff=dark] .k1{background:#0b4a66;color:#d4f3ff}
+.k2{background:#d2efdc;color:#0f4a31}:root[data-eff=dark] .k2{background:#16503a;color:#d6f6e4}
+.k3{background:#ffe8b8;color:#573b00}:root[data-eff=dark] .k3{background:#5e4310;color:#ffeccc}
+.k4{background:#e3dbf6;color:#3a2766}:root[data-eff=dark] .k4{background:#43306f;color:#ebe4ff}
+.k5{background:#f6d3e6;color:#5b1c41}:root[data-eff=dark] .k5{background:#622349;color:#ffdcee}
+.k6{background:#d8e6e2;color:#21463c}:root[data-eff=dark] .k6{background:#27493f;color:#dff3ec}
+.k7{background:#ece2cb;color:#43391a}:root[data-eff=dark] .k7{background:#4a4128;color:#f4ecd2}
+.t.on.k0,.t.on.k1,.t.on.k2,.t.on.k3,.t.on.k4,.t.on.k5,.t.on.k6,.t.on.k7{border-color:currentColor}
+.t.on .ti{color:inherit;opacity:.85}
+.alert{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:700}
+.alert ul{margin:4px 0 0;padding-left:18px;font-weight:600}
+.ok{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.sel{margin-top:16px;display:grid;gap:0}
+.sel h3{font-size:17px;margin-bottom:4px}
+.si{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.si i{width:14px;height:14px;border-radius:4px;display:block}
+.si .ti{font-size:13px;color:var(--mut)}
+.rm{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:18px;line-height:1}
+.foot{font-size:13px;color:var(--mut);margin-top:16px;max-width:70ch}
+#msg{font-size:13px;color:var(--mut)}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.grid{grid-template-rows:34px repeat(6,minmax(48px,auto)) 18px repeat(6,minmax(48px,auto))}.grid .c{min-height:48px}}
+@media(max-width:420px){.grid{grid-template-columns:38px repeat(6,minmax(0,1fr))}.blk span{display:none}.blk b{font-size:11px}.grid .hh{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){
+.t,.chips button,.btn,.tema{transition:background .15s,border-color .15s,transform .15s}
+.t:hover{transform:translateY(-1px)}.btn:active,.t:active{transform:translateY(1px)}
+.top svg.cn{animation:deriva 48s ease-in-out infinite alternate}
+.onda .o1{animation:onda 11s ease-in-out infinite alternate}.onda .o2{animation:onda 15s ease-in-out infinite alternate-reverse}
+.blk.nova{animation:entra .32s cubic-bezier(.2,.8,.2,1)}
+.hist{animation:sobe .5s cubic-bezier(.2,.8,.2,1)}
+.tema:hover svg{transform:rotate(18deg)}.tema svg{transition:transform .25s}
+@keyframes deriva{to{transform:scale(1.05) translate(-8px,4px)}}
+@keyframes onda{to{transform:translateX(-60px)}}
+@keyframes entra{from{opacity:0;transform:scale(.93)}}
+@keyframes sobe{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<script>try{var t=localStorage.getItem("tema-cronograma");document.documentElement.dataset.eff=t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+<svg class="cn" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><path id="lp" d="M0,-40 C30,-52 62,-30 64,0 C66,34 30,52 -6,46 C-44,40 -66,14 -56,-18 C-50,-34 -20,-34 0,-40Z"/></defs>
+<g transform="translate(930 150) rotate(-12)"><use href="#lp" transform="scale(1)"/><use href="#lp" transform="scale(1.5)"/><use href="#lp" transform="scale(2)"/><use href="#lp" transform="scale(2.6)"/><use href="#lp" transform="scale(3.2)"/><use href="#lp" transform="scale(3.9)"/><use href="#lp" transform="scale(4.6)"/></g>
+<g transform="translate(1180 20) rotate(30)"><use href="#lp" transform="scale(1)"/><use href="#lp" transform="scale(1.6)"/><use href="#lp" transform="scale(2.3)"/></g></svg>
+<button class="tema" id="tema" type="button" aria-label="Alternar tema claro ou escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lua" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+<h1>Cronograma 2027.1</h1>
+<p class="sub">Engenharia Civil · CTEC · UFAL, Maceió</p>
+<dl class="stats" id="stats"></dl>
+<svg class="onda" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true"><path class="o1" fill="#0095da" d="M-200 12 C-100 0 0 24 100 12 S300 0 400 12 S600 24 700 12 S900 0 1000 12 S1200 24 1300 12 S1400 0 1500 12 V22 H-200Z"/><path class="o2" fill="#007bb1" d="M-200 17 C-100 9 0 22 100 16 S300 9 400 16 S600 22 700 16 S900 9 1000 16 S1200 22 1300 16 S1400 9 1500 16 V22 H-200Z"/></svg>
+</header>
+<div class="cred"><b>Página não oficial</b>, feita por Edgar Palmeira. Só Engenharia Civil do Centro de Tecnologia (CTEC), campus A. C. Simões, Maceió. <b>Dados do SIGAA atualizados em 18/12/2026</b> (123 turmas). Confira no SIGAA antes da matrícula.</div>
+<nav class="tabs" aria-label="Alternar visão">
+<button id="vL" aria-pressed="true">Turmas</button>
+<button id="vG" aria-pressed="false">Minha grade</button>
+</nav>
+<main id="main" data-v="lista">
+<section class="panel" id="listaP" aria-labelledby="hL">
+<div class="hist" id="hist"></div>
+<h2 id="hL">Turmas ofertadas</h2>
+<p class="nota"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Os pré-requisitos não são considerados aqui. Algumas disciplinas podem exigir outras: confira no SIGAA.</span></p>
+<div class="find">
+<input type="search" id="q" placeholder="Buscar disciplina, código ou docente (tecla /)" aria-label="Buscar">
+</div>
+<div class="chips" id="chips" role="group" aria-label="Filtro"></div>
+<label class="opt"><input type="checkbox" id="semChoque"> Esconder turmas que chocam com a minha grade</label>
+<label class="opt" id="optPaga" hidden><input type="checkbox" id="semPaga" checked> Esconder disciplinas que já paguei</label>
+<div id="lista"></div>
+</section>
+<section class="panel" id="gradeP" aria-labelledby="hG">
+<div class="gtools">
+<h2 id="hG">Minha grade</h2>
+<button class="btn" id="copiar">Copiar grade</button>
+<a class="btn" id="zap" href="https://wa.me/" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+<button class="btn" id="xls">Baixar Excel</button>
+<button class="btn" id="limpar">Limpar grade</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+<textarea id="txt" readonly hidden rows="6" style="width:100%;font-size:14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)"></textarea>
+<div class="grid" id="grid"></div>
+<p class="hint" style="margin:6px 0 0">Toque num horário da grade para ver as turmas que acontecem nele.</p>
+<div id="slot"></div>
+<div id="choques"></div>
+<div class="sel" id="sel"></div>
+<p class="foot">Horários segundo a tabela da UFAL: manhã M1 7h30 a M6 12h50, tarde T1 13h30 a T6 18h50. A grade e o resumo do histórico ficam salvos só neste navegador. Ninguém mais vê ou altera. Para guardar, copie o texto, mande no WhatsApp ou tire um print.</p>
+</section>
+</main>
+<script>
+{
+const D=[{"c":"ECIV074","n":"ADMINISTRAÇÃO","t":"01","d":"EDUARDO SETTON SAMPAIO DA SILVEIRA","h":"2T12","s":["2T1","2T2"],"ch":30,"l":"CTEC","v":60,"p":9,"o":0},{"c":"EAMB044","n":"ÁGUAS SUBTERRÂNEAS","t":"01","d":"REGINA CAMARA LINS","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"EAMB009","n":"ÁLGEBRA LINEAR","t":"01","d":"","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":60,"p":2,"o":0},{"c":"EQUI009","n":"ÁLGEBRA LINEAR","t":"01","d":"","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"Centro de Tecnologia","v":45,"p":2,"o":0},{"c":"ECIV084","n":"ALVENARIA ESTRUTURAL","t":"01","d":"GEILSON MARCIO ALBUQUERQUE DE VASCONCELOS","h":"4M34","s":["4M3","4M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV029","n":"ARQUITETURA E CONFORTO AMBIENTAL","t":"01","d":"RUBENS DE OLIVEIRA DUARTE","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"CTEC","v":40,"p":4,"o":0},{"c":"EPET070","n":"AVALIAÇÃO ECONOMICA DE PROJETOS ÓLEO E GÁS","t":"01","d":"EDUARDO SETTON SAMPAIO DA SILVEIRA","h":"2T34","s":["2T3","2T4"],"ch":30,"l":"CTEC","v":30,"p":0,"o":0},{"c":"EAMB001","n":"CÁLCULO 1","t":"02","d":"","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":50,"p":1,"o":1},{"c":"ECIV003","n":"CÁLCULO 1","t":"01","d":"MAXMILIAN BARROS DE SIQUEIRA","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":40,"p":1,"o":0},{"c":"EAMB008","n":"CÁLCULO 2","t":"01","d":"","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":60,"p":2,"o":0},{"c":"EAMB015","n":"CÁLCULO 3","t":"01","d":"","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":50,"p":3,"o":0},{"c":"ECIV022","n":"CÁLCULO 4","t":"01","d":"JOABY DE SOUZA JUCA","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"CTEC","v":50,"p":4,"o":0},{"c":"EQUI002","n":"CÁLCULO DIFERENCIAL E INTEGRAL 1","t":"02","d":"","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"Centro de Tecnologia","v":40,"p":0,"o":0},{"c":"EQUI008","n":"CÁLCULO DIFERENCIAL E INTEGRAL 2","t":"01","d":"","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"Centro de Tecnologia","v":40,"p":0,"o":0},{"c":"EQUI014","n":"CÁLCULO DIFERENCIAL E INTEGRAL 3","t":"01","d":"","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"Centro de Tecnologia","v":40,"p":0,"o":0},{"c":"EQUI021","n":"CÁLCULO DIFERENCIAL E INTEGRAL 4","t":"01","d":"","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"Centro de Tecnologia","v":30,"p":0,"o":0},{"c":"ECIV019","n":"CÁLCULO NUMÉRICO","t":"01","d":"WILLIAM WAGNER MATOS LIRA","h":"24T56","s":["2T5","2T6","4T5","4T6"],"ch":60,"l":"CTEC","v":30,"p":3,"o":0},{"c":"ECIV077","n":"CONTROLE AMBIENTAL","t":"01","d":"FERNANDO SILVA DE CARVALHO","h":"35M34","s":["3M3","3M4","5M3","5M4"],"ch":60,"l":"CTEC","v":40,"p":10,"o":0},{"c":"EAMB010","n":"DESENHO","t":"01","d":"","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV004","n":"DESENHO 1","t":"01","d":"RUBENS DE OLIVEIRA DUARTE","h":"24T56","s":["2T5","2T6","4T5","4T6"],"ch":60,"l":"CTEC","v":20,"p":1,"o":0},{"c":"ECIV004","n":"DESENHO 1","t":"02","d":"RUBENS DE OLIVEIRA DUARTE","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":20,"p":1,"o":0},{"c":"ECIV011","n":"DESENHO 2","t":"01","d":"MARCELLE MARIA PAIS SILVA REBELO","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"CTEC","v":25,"p":2,"o":0},{"c":"ECIV011","n":"DESENHO 2","t":"02","d":"MARCELLE MARIA PAIS SILVA REBELO","h":"35M34","s":["3M3","3M4","5M3","5M4"],"ch":60,"l":"CTEC","v":25,"p":2,"o":0},{"c":"ECIV073","n":"DIREITO E LEGISLAÇÃO DO ENGENHEIRO","t":"01","d":"","h":"5T56","s":["5T5","5T6"],"ch":30,"l":"CTEC","v":60,"p":9,"o":0},{"c":"EQUI034","n":"DIREITO E LEGISLAÇÃO DO ENGENHEIRO","t":"01","d":"","h":"4T56","s":["4T5","4T6"],"ch":30,"l":"Centro de Tecnologia","v":35,"p":9,"o":1},{"c":"ECIV156","n":"DOSAGEM DE CONCRETOS","t":"01","d":"KAROLINE ALVES DE MELO MORAES","h":"3M34","s":["3M3","3M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV050","n":"ECONOMIA PARA ENGENHARIA","t":"01","d":"VALMIR DE ALBUQUERQUE PEDROSA","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":45,"p":5,"o":0},{"c":"ECIV050","n":"ECONOMIA PARA ENGENHARIA","t":"02","d":"ALEXANDRE LIMA MARQUES DA SILVA","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":45,"p":5,"o":0},{"c":"ECIV107","n":"EFICIÊNCIA ENERGÉTICA","t":"01","d":"WELLINSILVIO COSTA DOS SANTOS","h":"5M34","s":["5M3","5M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"EQUI104","n":"ELETROTÉCNICA","t":"01","d":"JAMILE PINHEIRO NASCIMENTO AMOAH","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"Centro de Tecnologia","v":40,"p":0,"o":0},{"c":"ECIV034","n":"ELETROTÉCNICA APLICADA","t":"01","d":"JAMILE PINHEIRO NASCIMENTO AMOAH","h":"35T56","s":["3T5","3T6","5T5","5T6"],"ch":60,"l":"CTEC","v":50,"p":5,"o":0},{"c":"ECIV117","n":"EMPUXOS DE TERRA E ESTABILIDADE DE TALUDES","t":"01","d":"LUCIANA CORREIA LAURINDO MARTINS VIEIRA","h":"6T12","s":["6T1","6T2"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV072","n":"ENGENHARIA DE SEGURANÇA DO TRABALHO","t":"01","d":"ADRIANA DE OLIVEIRA SANTOS WEBER e LUIZ ADALBERTO PHILIPPSEN JUNIOR","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":60,"p":9,"o":0},{"c":"EAMB016","n":"ESTATÍSTICA","t":"01","d":"ROBERTO BARBOSA DOS SANTOS","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":60,"p":3,"o":0},{"c":"EQUI012","n":"ESTATÍSTICA","t":"01","d":"MARLLUS GUSTAVO FERREIRA PASSOS DAS NEVES","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"Centro de Tecnologia","v":50,"p":3,"o":0},{"c":"ECIV069","n":"ESTRADAS","t":"01","d":"ALINE CALHEIROS ESPINDOLA","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV059","n":"ESTRUTURAS DE AÇO","t":"01","d":"LUCIANO BARBOSA DOS SANTOS","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":50,"p":7,"o":0},{"c":"ECIV058","n":"ESTRUTURAS DE CONCRETO 1","t":"01","d":"SEVERINO PEREIRA CAVALCANTI MARQUES","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":50,"p":7,"o":0},{"c":"ECIV063","n":"ESTRUTURAS DE CONCRETO 2","t":"01","d":"EVANDRO FONSECA SARMENTO","h":"46M56","s":["4M5","4M6","6M5","6M6"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV079","n":"ESTRUTURAS DE CONCRETO PROTENDIDO","t":"01","d":"GEILSON MARCIO ALBUQUERQUE DE VASCONCELOS","h":"4M56","s":["4M5","4M6"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV064","n":"ESTRUTURAS DE MADEIRA","t":"01","d":"LUCIANO BARBOSA DOS SANTOS","h":"2M56","s":["2M5","2M6"],"ch":30,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV013","n":"ÉTICA E EXERCÍCIO PROFISSIONAL","t":"01","d":"SORAYA LIRA ALENCAR","h":"4M56","s":["4M5","4M6"],"ch":30,"l":"CTEC","v":40,"p":2,"o":0},{"c":"EAMB023","n":"FENÔMENOS DE TRANSPORTE 1","t":"01","d":"THAIS LOGETTO CAETITE GOMES","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":50,"p":4,"o":1},{"c":"ECIV026","n":"FENÔMENOS DE TRANSPORTE 1","t":"01","d":"CARLOS RUBERTO FRAGOSO JUNIOR","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":55,"p":4,"o":0},{"c":"EQUI031","n":"FENÔMENOS DE TRANSPORTE 1","t":"01","d":"RODOLFO JUNQUEIRA BRANDAO","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"Centro de Tecnologia","v":30,"p":4,"o":1},{"c":"ECIV045","n":"FENÔMENOS DE TRANSPORTE 2","t":"01","d":"ROBERALDO CARVALHO DE SOUZA","h":"4T12","s":["4T1","4T2"],"ch":30,"l":"CTEC","v":40,"p":5,"o":0},{"c":"IF0001","n":"FÍSICA 1 - MECÂNICA","t":"01","d":"","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"a definir","v":60,"p":2,"o":0},{"c":"IF0001","n":"FÍSICA 1 - MECÂNICA","t":"03","d":"","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"a definir","v":60,"p":2,"o":0},{"c":"IF0002","n":"FÍSICA 2 - FLUIDOS, OSCILAÇÕES, ONDAS E TERMODINÂMICA","t":"01","d":"","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"a definir","v":60,"p":3,"o":0},{"c":"IF0002","n":"FÍSICA 2 - FLUIDOS, OSCILAÇÕES, ONDAS E TERMODINÂMICA","t":"03","d":"","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"a definir","v":60,"p":3,"o":0},{"c":"IF0003","n":"FÍSICA 3 - ELETRICIDADE E MAGNETISMO","t":"01","d":"","h":"35M34","s":["3M3","3M4","5M3","5M4"],"ch":60,"l":"","v":60,"p":4,"o":0},{"c":"IF0003","n":"FÍSICA 3 - ELETRICIDADE E MAGNETISMO","t":"03","d":"","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"a definir","v":45,"p":4,"o":0},{"c":"ECIV065","n":"FUNDAÇÕES 1","t":"01","d":"JULIANE ANDREIA FIGUEIREDO MARQUES","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV070","n":"FUNDAÇÕES 2","t":"01","d":"JULIANE ANDREIA FIGUEIREDO MARQUES","h":"4T12","s":["4T1","4T2"],"ch":30,"l":"CTEC","v":40,"p":9,"o":0},{"c":"EPET032","n":"GEOLOGIA DAS ENGENHARIAS","t":"01","d":"ZENILDA VIEIRA BATISTA","h":"24M56","s":["2M5","2M6","4M5","4M6"],"ch":60,"l":"CTEC","v":30,"p":0,"o":0},{"c":"ECIV027","n":"GEOLOGIA DE ENGENHARIA E AMBIENTAL","t":"01","d":"JULIANE ANDREIA FIGUEIREDO MARQUES","h":"46M56","s":["4M5","4M6","6M5","6M6"],"ch":60,"l":"CTEC","v":40,"p":4,"o":0},{"c":"EAMB003","n":"GEOMETRIA ANALÍTICA","t":"02","d":"","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":50,"p":1,"o":1},{"c":"ECIV002","n":"GEOMETRIA ANALÍTICA","t":"01","d":"ROBERTO BARBOSA DOS SANTOS","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"CTEC","v":60,"p":1,"o":0},{"c":"EAMB026","n":"GEOPROCESSAMENTO","t":"01","d":"MANOEL MARIANO NETO DA SILVA","h":"24T12","s":["2T1","2T2","4T1","4T2"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV076","n":"GERÊNCIA E EMPREENDIMENTOS NA CONSTRUÇÃO CIVIL","t":"01","d":"ISMAEL WEBER","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"CTEC","v":40,"p":10,"o":0},{"c":"ECIV119","n":"GESTÃO DA QUALIDADE NA CONSTRUÇÃO CIVIL","t":"01","d":"ADRIANA DE OLIVEIRA SANTOS WEBER","h":"4M34","s":["4M3","4M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV184","n":"GESTÃO DE PROJETOS COM PMBOK","t":"01","d":"EDUARDO SETTON SAMPAIO DA SILVEIRA","h":"2M56","s":["2M5","2M6"],"ch":30,"l":"","v":30,"p":0,"o":0},{"c":"EAMB065","n":"GESTÃO DE RECURSOS HÍDRICOS","t":"01","d":"VALMIR DE ALBUQUERQUE PEDROSA","h":"3T12","s":["3T1","3T2"],"ch":30,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV066","n":"GESTÃO DE RESÍDUOS SÓLIDOS","t":"01","d":"IVETE VASCONCELOS LOPES FERREIRA","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"EAMB029","n":"HIDRÁULICA","t":"01","d":"MARLLUS GUSTAVO FERREIRA PASSOS DAS NEVES","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":50,"p":5,"o":0},{"c":"EAMB032","n":"HIDROLOGIA","t":"01","d":"REGINA CAMARA LINS","h":"35M34","s":["3M3","3M4","5M3","5M4"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"EPET075","n":"HIGIENE E SEGURANÇA NO TRABALHO","t":"01","d":"GLYDIANNE MARA DIOGENES FERNANDES ALMEIDA","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":35,"p":0,"o":0},{"c":"ECIV061","n":"INSTALAÇÕES HIDRÁULICAS E SANITÁRIAS","t":"01","d":"FERNANDO SILVA DE CARVALHO","h":"24T56","s":["2T5","2T6","4T5","4T6"],"ch":60,"l":"CTEC","v":40,"p":7,"o":0},{"c":"EAMB093","n":"INTRODUÇÃO À CIÊNCIA DE DADOS","t":"01","d":"CHRISTOPHER FREIRE SOUZA","h":"24M56","s":["2M5","2M6","4M5","4M6"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV001","n":"INTRODUÇÃO À COMPUTAÇÃO","t":"01","d":"WILLIAM WAGNER MATOS LIRA","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":20,"p":1,"o":0},{"c":"ECIV001","n":"INTRODUÇÃO À COMPUTAÇÃO","t":"02","d":"FRANCISCO PATRICK ARAUJO ALMEIDA","h":"24T56","s":["2T5","2T6","4T5","4T6"],"ch":60,"l":"CTEC","v":25,"p":1,"o":0},{"c":"ECIV001","n":"INTRODUÇÃO À COMPUTAÇÃO","t":"03","d":"CHRISTOPHER FREIRE SOUZA","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":20,"p":1,"o":0},{"c":"ECIV005","n":"INTRODUÇÃO À ENGENHARIA","t":"01","d":"ADRIANA DE OLIVEIRA SANTOS WEBER","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"CTEC","v":40,"p":1,"o":0},{"c":"EPET005","n":"INTRODUÇÃO À ENGENHARIA DE PETRÓLEO","t":"01","d":"NAYRA VICENTE SOUSA DA SILVA","h":"2M56","s":["2M5","2M6"],"ch":30,"l":"CTEC","v":30,"p":0,"o":0},{"c":"ECIV174","n":"INTRODUÇÃO AO BIM","t":"01","d":"MARCELLE MARIA PAIS SILVA REBELO","h":"4M34","s":["4M3","4M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"IF0004","n":"LABORATÓRIO DE FÍSICA 1 - MECÂNICA","t":"01","d":"","h":"3M34","s":["3M3","3M4"],"ch":30,"l":"Laboratório de Ensino 1 - IF","v":24,"p":2,"o":0},{"c":"IF0004","n":"LABORATÓRIO DE FÍSICA 1 - MECÂNICA","t":"07","d":"","h":"6M12","s":["6M1","6M2"],"ch":30,"l":"Laboratório de Ensino 1 - IF","v":20,"p":2,"o":0},{"c":"IF0004","n":"LABORATÓRIO DE FÍSICA 1 - MECÂNICA","t":"09","d":"","h":"6T12","s":["6T1","6T2"],"ch":30,"l":"Laboratório de Ensino 1 - IF","v":20,"p":2,"o":0},{"c":"IF0006","n":"LABORATÓRIO DE FÍSICA 3 - ELETRICIDADE E MAGNETISMO","t":"06","d":"","h":"6M34","s":["6M3","6M4"],"ch":30,"l":"Laboratório de Ensino 3 - IF","v":24,"p":0,"o":0},{"c":"IF0006","n":"LABORATÓRIO DE FÍSICA 3 - ELETRICIDADE E MAGNETISMO","t":"08","d":"","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"Laboratório de Ensino 3 - IF","v":20,"p":0,"o":0},{"c":"ECIV028","n":"LABORATÓRIO DE GEOLOGIA DE ENGENHARIA E AMBIENTAL","t":"01","d":"DANIEL PINTO FERNANDES","h":"4T12","s":["4T1","4T2"],"ch":30,"l":"CTEC","v":15,"p":4,"o":0},{"c":"ECIV028","n":"LABORATÓRIO DE GEOLOGIA DE ENGENHARIA E AMBIENTAL","t":"02","d":"DANIEL PINTO FERNANDES","h":"2M56","s":["2M5","2M6"],"ch":30,"l":"CTEC","v":15,"p":4,"o":0},{"c":"EAMB030","n":"LABORATÓRIO DE HIDRÁULICA","t":"01","d":"VLADIMIR CARAMORI BORGES DE SOUZA","h":"6M34","s":["6M3","6M4"],"ch":30,"l":"CTEC","v":15,"p":5,"o":0},{"c":"EAMB030","n":"LABORATÓRIO DE HIDRÁULICA","t":"02","d":"VLADIMIR CARAMORI BORGES DE SOUZA","h":"6M56","s":["6M5","6M6"],"ch":30,"l":"CTEC","v":15,"p":5,"o":0},{"c":"ECIV049","n":"LABORATÓRIO DE MATERIAIS","t":"01","d":"CASSIA VANESSA ALBUQUERQUE DE MELO","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"CTEC","v":15,"p":5,"o":0},{"c":"ECIV049","n":"LABORATÓRIO DE MATERIAIS","t":"02","d":"CASSIA VANESSA ALBUQUERQUE DE MELO","h":"6T12","s":["6T1","6T2"],"ch":30,"l":"CTEC","v":15,"p":5,"o":0},{"c":"ECIV055","n":"LABORATÓRIO DE MECÂNICA DOS SOLOS 1","t":"01","d":"EVERTON LUIZ DA SILVA MENDES","h":"6M34","s":["6M3","6M4"],"ch":30,"l":"CTEC","v":15,"p":6,"o":0},{"c":"ECIV055","n":"LABORATÓRIO DE MECÂNICA DOS SOLOS 1","t":"02","d":"EVERTON LUIZ DA SILVA MENDES","h":"6M12","s":["6M1","6M2"],"ch":30,"l":"CTEC","v":15,"p":6,"o":0},{"c":"ECIV062","n":"LABORATÓRIO DE MECÂNICA DOS SOLOS 2","t":"01","d":"EVERTON LUIZ DA SILVA MENDES","h":"2M56","s":["2M5","2M6"],"ch":30,"l":"CTEC","v":20,"p":7,"o":0},{"c":"ECIV062","n":"LABORATÓRIO DE MECÂNICA DOS SOLOS 2","t":"02","d":"EVERTON LUIZ DA SILVA MENDES","h":"2T12","s":["2T1","2T2"],"ch":30,"l":"CTEC","v":20,"p":7,"o":0},{"c":"ECIV017","n":"LABORATÓRIO DE QUÍMICA","t":"01","d":"","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"CTEC","v":30,"p":3,"o":0},{"c":"ECIV146","n":"MANUTENÇÃO DAS EDIFICAÇÕES","t":"01","d":"ISMAEL WEBER","h":"5M34","s":["5M3","5M4"],"ch":30,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV048","n":"MATERIAIS DE CONSTRUÇÃO 1","t":"01","d":"CASSIA VANESSA ALBUQUERQUE DE MELO","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":40,"p":5,"o":0},{"c":"ECIV056","n":"MATERIAIS DE CONSTRUÇÃO 2","t":"01","d":"KAROLINE ALVES DE MELO MORAES","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"ECIV018","n":"MECÂNICA DOS SÓLIDOS 1","t":"01","d":"ROMILDO DOS SANTOS ESCARPINI FILHO","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"CTEC","v":50,"p":3,"o":0},{"c":"ECIV018","n":"MECÂNICA DOS SÓLIDOS 1","t":"02","d":"WAYNE SANTOS DE ASSIS","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":50,"p":3,"o":0},{"c":"ECIV030","n":"MECÂNICA DOS SÓLIDOS 2","t":"01","d":"EDUARDO NOBRE LAGES","h":"24T56","s":["2T5","2T6","4T5","4T6"],"ch":60,"l":"CTEC","v":40,"p":5,"o":0},{"c":"ECIV051","n":"MECÂNICA DOS SÓLIDOS 3","t":"01","d":"ADEILDO SOARES RAMOS JUNIOR","h":"24M56","s":["2M5","2M6","4M5","4M6"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"ECIV054","n":"MECÂNICA DOS SOLOS 1","t":"01","d":"JULIANE ANDREIA FIGUEIREDO MARQUES","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"ECIV114","n":"MECÂNICA DOS SOLOS 2","t":"01","d":"LUCIANA CORREIA LAURINDO MARTINS VIEIRA","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"CTEC","v":40,"p":7,"o":0},{"c":"ECIV006","n":"METODOLOGIA CIENTÍFICA","t":"01","d":"JAMILE PINHEIRO NASCIMENTO AMOAH","h":"3T34","s":["3T3","3T4"],"ch":30,"l":"CTEC","v":40,"p":1,"o":0},{"c":"EQUI025","n":"MÉTODOS NUMÉRICOS","t":"01","d":"FREDE DE OLIVEIRA CARVALHO","h":"24M56","s":["2M5","2M6","4M5","4M6"],"ch":60,"l":"Centro de Tecnologia","v":36,"p":0,"o":0},{"c":"ECIV124","n":"PATOLOGIA DAS CONSTRUÇÕES","t":"01","d":"KAROLINE ALVES DE MELO MORAES e CASSIA VANESSA ALBUQUERQUE DE MELO","h":"3M12","s":["3M1","3M2"],"ch":30,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV075","n":"PAVIMENTAÇÃO","t":"01","d":"ALINE CALHEIROS ESPINDOLA","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":40,"p":9,"o":0},{"c":"ECIV068","n":"PLANEJAMENTO DE TRANSPORTES","t":"01","d":"ALEXANDRE LIMA MARQUES DA SILVA","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV081","n":"PONTES","t":"01","d":"","h":"24M12","s":["2M1","2M2","4M1","4M2"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"ECIV087","n":"PROJETO DE EDIFÍCIOS EM CONCRETO ARMADO","t":"01","d":"EVANDRO FONSECA SARMENTO","h":"46M34","s":["4M3","4M4","6M3","6M4"],"ch":60,"l":"CTEC","v":15,"p":0,"o":0},{"c":"ECIV094","n":"PROJETOS DE ESTRUTURAS EM AÇO E MADEIRA","t":"01","d":"LUCIANO BARBOSA DOS SANTOS","h":"6T1234","s":["6T1","6T2","6T3","6T4"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0},{"c":"EPET015","n":"QUÍMICA EXPERIMENTAL","t":"01","d":"","h":"6M56","s":["6M5","6M6"],"ch":30,"l":"CTEC","v":26,"p":0,"o":0},{"c":"EPET004","n":"QUÍMICA GERAL","t":"01","d":"","h":"24T34","s":["2T3","2T4","4T3","4T4"],"ch":60,"l":"CTEC","v":25,"p":0,"o":0},{"c":"ECIV016","n":"QUÍMICA TECNOLÓGICA","t":"01","d":"","h":"35T56","s":["3T5","3T6","5T5","5T6"],"ch":60,"l":"CTEC","v":50,"p":3,"o":0},{"c":"ECOM057","n":"QUÍMICA TECNOLÓGICA","t":"01","d":"RUTH RUFINO DO NASCIMENTO","h":"35T56","s":["3T5","3T6","5T5","5T6"],"ch":60,"l":"sala-1","v":60,"p":3,"o":1},{"c":"ECIV053","n":"SISTEMAS DE ABASTECIMENTO DE ÁGUA","t":"01","d":"ANTONIO PEDRO DE OLIVEIRA NETTO","h":"35M56","s":["3M5","3M6","5M5","5M6"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"ECIV060","n":"SISTEMAS DE ESGOTAMENTO SANITÁRIO E PLUVIAL","t":"01","d":"ANTONIO PEDRO DE OLIVEIRA NETTO","h":"35T12","s":["3T1","3T2","5T1","5T2"],"ch":60,"l":"CTEC","v":40,"p":7,"o":0},{"c":"ECIV067","n":"TECNOLOGIA DA CONSTRUÇÃO CIVIL 1","t":"01","d":"ADRIANA DE OLIVEIRA SANTOS WEBER","h":"35M34","s":["3M3","3M4","5M3","5M4"],"ch":60,"l":"CTEC","v":40,"p":8,"o":0},{"c":"ECIV071","n":"TECNOLOGIA DA CONSTRUÇÃO CIVIL 2","t":"01","d":"ISMAEL WEBER","h":"35T34","s":["3T3","3T4","5T3","5T4"],"ch":60,"l":"CTEC","v":60,"p":9,"o":0},{"c":"ECIV025","n":"TEORIA DAS ESTRUTURAS 1","t":"01","d":"GEILSON MARCIO ALBUQUERQUE DE VASCONCELOS","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":40,"p":4,"o":0},{"c":"ECIV057","n":"TEORIA DAS ESTRUTURAS 2","t":"01","d":"EDUARDO TOLEDO DE LIMA JUNIOR","h":"46T12","s":["4T1","4T2","6T1","6T2"],"ch":60,"l":"CTEC","v":50,"p":7,"o":0},{"c":"ECIV044","n":"TEORIA DAS INSTALAÇÕES ELÉTRICAS PREDIAIS","t":"01","d":"WELLINSILVIO COSTA DOS SANTOS","h":"35M12","s":["3M1","3M2","5M1","5M2"],"ch":60,"l":"CTEC","v":40,"p":6,"o":0},{"c":"ECIV012","n":"TOPOGRAFIA 1","t":"01","d":"JERONIMO LEONI LEANDRO LIMA","h":"2M56 6M34","s":["2M5","2M6","6M3","6M4"],"ch":60,"l":"CTEC","v":60,"p":2,"o":0},{"c":"ECIV021","n":"TOPOGRAFIA 2","t":"01","d":"JERONIMO LEONI LEANDRO LIMA","h":"6T34","s":["6T3","6T4"],"ch":30,"l":"CTEC","v":20,"p":3,"o":0},{"c":"ECIV021","n":"TOPOGRAFIA 2","t":"02","d":"JERONIMO LEONI LEANDRO LIMA","h":"6T12","s":["6T1","6T2"],"ch":30,"l":"CTEC","v":20,"p":3,"o":0},{"c":"EAMB045","n":"TRATAMENTO DE ÁGUAS DE ABASTECIMENTO","t":"01","d":"IVETE VASCONCELOS LOPES FERREIRA","h":"24M34","s":["2M3","2M4","4M3","4M4"],"ch":60,"l":"CTEC","v":20,"p":0,"o":0}];
+const SL=[["M1","07:30","08:20"],["M2","08:20","09:10"],["M3","09:20","10:10"],["M4","10:10","11:00"],["M5","11:10","12:00"],["M6","12:00","12:50"],["T1","13:30","14:20"],["T2","14:20","15:10"],["T3","15:20","16:10"],["T4","16:10","17:00"],["T5","17:10","18:00"],["T6","18:00","18:50"]];
+const DIAS={2:"Seg",3:"Ter",4:"Qua",5:"Qui",6:"Sex",7:"Sáb"};
+const GR=[1,2,3,4,5,6,7,8,9,10,"opt",0];
+const GT=g=>g==="opt"?"Optativas de Eng. Civil":g===0?"Eletivas (outros cursos)":g+"º período";
+const real=p=>!/^TCC\d*$/i.test(p.c)&&!/^(TCC|EST[ÁA]GIO SUPERVISIONADO)$/i.test(p.n);
+const KEY="grade-ecivil-ufal-2027-1";
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const nn=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().split(" - ")[0].replace(/\s+/g," ").trim();
+D.forEach(t=>{t.id=t.c+"-"+t.t;t.si=t.s.map(x=>({d:+x[0],i:SL.findIndex(s=>s[0]===x.slice(1))}));t.k=norm(t.c+" "+t.n+" "+t.d);t.g=t.p>0?t.p:(t.c.startsWith("ECIV")?"opt":0);t.nn=nn(t.n)});
+const byId=Object.fromEntries(D.map(t=>[t.id,t]));
+const EQ={};D.forEach(t=>(EQ[t.nn]=EQ[t.nn]||new Set()).add(t.c));
+function eqTag(a){const o=[...EQ[a.nn]].filter(c=>c!==a.c);return o.length?`<span class="tag eq" title="Mesmo nome de ${esc(o.join(", "))} na oferta. Confira a equivalência no SIGAA antes de escolher.">≈ ${esc(o.join(" · "))}</span>`:""}
+let st={sel:[],q:"",per:"all",hide:false,v:"lista",slot:null,H:null,ok:[],semPaga:true,erro:"",fresh:null};
+let P={c:new Set(),n:new Set()},PEND={c:new Set(),n:new Set()};
+function load(o){if(!o)return;if(Array.isArray(o.sel))st.sel=o.sel.filter(i=>byId[i]);if(o.H&&Array.isArray(o.H.pc))st.H=o.H;if(Array.isArray(o.ok))st.ok=o.ok;for(const k of["q","per","hide","v","semPaga"])if(k in o)st[k]=o[k]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({sel:st.sel,H:st.H,ok:st.ok,semPaga:st.semPaga}))}catch(e){}}
+/* histórico: conjuntos de disciplinas pagas e das que ainda faltam */
+function calc(){P={c:new Set(),n:new Set()};PEND={c:new Set(),n:new Set()};const H=st.H;if(!H)return;
+ H.pc.forEach(c=>P.c.add(c));H.pn.forEach(n=>P.n.add(n));
+ H.mat.filter(m=>st.ok.includes(m.c)).forEach(m=>{P.c.add(m.c);P.n.add(nn(m.n))});
+ H.pend.filter(p=>real(p)&&!st.ok.includes(p.c)).forEach(p=>{PEND.c.add(p.c);PEND.n.add(nn(p.n))})}
+const paga=t=>!!st.H&&(P.c.has(t.c)||P.n.has(t.nn));
+const falta=t=>!!st.H&&!paga(t)&&(PEND.c.has(t.c)||PEND.n.has(t.nn)||t.g==="opt");
+const hm=x=>x.replace(":","h").replace(/^0/,"");
+function hora(t){const g={};t.si.forEach(x=>(g[x.d]=g[x.d]||[]).push(x.i));const r={};for(const d in g){const a=g[d].sort((x,y)=>x-y);let s=a[0],p=a[0];const rs=[];for(const i of a.slice(1)){if(i===p+1&&!(p===5&&i===6)){p=i;continue}rs.push([s,p]);s=p=i}rs.push([s,p]);const txt=rs.map(([a,b])=>hm(SL[a][1])+" às "+hm(SL[b][2])).join(" e ");(r[txt]=r[txt]||[]).push(DIAS[d])}
+ return Object.entries(r).map(([h,ds])=>(ds.length>1?ds.slice(0,-1).join(", ")+" e "+ds.at(-1):ds[0])+" "+h).join("; ")}
+function cor(id){const cods=[...new Set(st.sel.map(i=>byId[i].c))];return "k"+(cods.indexOf(byId[id].c)%8)}
+function ocup(){const m={};st.sel.forEach(id=>byId[id].si.forEach(x=>{const k=x.d+"-"+x.i;(m[k]=m[k]||[]).push(id)}));return m}
+function chocaCom(t,m){const s=new Set();t.si.forEach(x=>(m[x.d+"-"+x.i]||[]).forEach(id=>{if(byId[id].c!==t.c)s.add(id)}));return[...s]}
+function prof(t){return t.d?t.d.toLowerCase().replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/ (De|Da|Do|Dos|Das|E)(?= )/g,m=>m.toLowerCase()):"Docente a definir"}
+function local(t){return !t.l||/a definir/i.test(t.l)?"Local a definir":t.l}
+function toggle(id){const t=byId[id];if(st.sel.includes(id))st.sel=st.sel.filter(i=>i!==id);else{st.sel=st.sel.filter(i=>byId[i].c!==t.c);st.sel.push(id);st.fresh=id}save();render()}
+function tBtn(t,m,lab){const on=st.sel.includes(t.id),ch=on?[]:chocaCom(t,m);
+ return `<button class="t${on?" on "+cor(t.id):""}" data-id="${esc(t.id)}" aria-pressed="${on}"><span class="tn">T${esc(t.t)}</span><span class="tw">${lab?esc(t.n):esc(hora(t))}</span><span class="ti">${lab?esc(t.c)+" · "+esc(hora(t))+" · ":""}${esc(prof(t))} · ${esc(local(t))}${t.v?" · "+t.v+" vagas":""}</span>${ch.length?`<span class="x">Choca com ${esc([...new Set(ch.map(i=>byId[i].n))].join(", "))}</span>`:""}</button>`}
+const ac=(d,i,j)=>st.slot&&st.slot[0]===d&&st.slot[1]<=j&&st.slot[2]>=i;
+function rSlot(m){const el=$("slot");if(!st.slot){el.innerHTML="";return}const[d,i,j]=st.slot;
+ const ts=D.filter(t=>t.si.some(x=>x.d===d&&x.i>=i&&x.i<=j)).sort((a,b)=>(paga(a)-paga(b))||(falta(b)-falta(a))||(GR.indexOf(a.g)-GR.indexOf(b.g))||a.n.localeCompare(b.n));
+ const quando=DIAS[d]+" "+hm(SL[i][1])+" às "+hm(SL[j][2])+" ("+(i===j?SL[i][0]:SL[i][0]+" a "+SL[j][0])+")";
+ el.innerHTML=`<div class="sh"><h3>${esc(quando)}: ${ts.length} turma${ts.length===1?"":"s"}</h3><button class="btn" id="fechaSlot">Fechar</button></div>`+(ts.length?`<div class="tl">`+ts.map(t=>`<div><div class="${paga(t)?"pagaS":""}"><div class="pl">${typeof t.g==="number"&&t.g>0?"Obrigatória · ":""}${esc(GT(t.g))}${paga(t)?" · já paga":""}</div>${tBtn(t,m,1)}</div>`).join("")+`</div>`:'<p class="empty">Nenhuma turma ofertada nesse horário.</p>')}
+function visivel(t,m,q){if(st.per==="falta"){if(!falta(t))return false}else if(st.per!=="all"&&t.g!==st.per)return false;
+ if(q&&!q.split(/\s+/).every(w=>t.k.includes(w)))return false;
+ if(st.hide&&!st.sel.includes(t.id)&&chocaCom(t,m).length)return false;
+ if(st.H&&st.semPaga&&st.per!=="falta"&&paga(t)&&!st.sel.includes(t.id))return false;return true}
+function rLista(){const m=ocup(),q=norm(st.q.trim());const fil=D.filter(t=>visivel(t,m,q));
+ if(!fil.length){$("lista").innerHTML='<p class="empty">Nenhuma turma com esse filtro.</p>';return}
+ const pers=GR.filter(g=>fil.some(t=>t.g===g));
+ let bl=0;$("lista").innerHTML=pers.map(g=>{const b=(typeof g==="number"&&g>0)?(bl&1?"":(bl|=1,"<h2 class=\"bloco\">Disciplinas obrigatórias</h2>")):(bl&2?"":(bl|=2,"<h2 class=\"bloco\">Optativas e eletivas</h2>"));const ts=fil.filter(t=>t.g===g);const cods=[...new Set(ts.map(t=>t.id.slice(0,t.id.lastIndexOf("-"))))];
+  return b+`<section class="per"><h3>${GT(g)}<span>${cods.length} disciplina${cods.length>1?"s":""}, ${ts.length} turma${ts.length>1?"s":""}</span></h3>`+cods.map(c=>{const tt=ts.filter(t=>t.c===c),a=tt[0];
+   const tag=!st.H?"":paga(a)?'<span class="tag ok">Já paga</span>':falta(a)?'<span class="tag amb">Falta para você</span>':"";
+   return `<div class="dis"><div class="nm">${esc(a.n)} ${tag}${eqTag(a)}</div><div class="cd">${esc(a.c)} · ${a.ch}h</div><div class="tl">`+tt.map(t=>tBtn(t,m)).join("")+`</div></div>`}).join("")+`</section>`}).join("")}
+function rGrade(){const m=ocup();let h='<div class="dh"></div>'+[2,3,4,5,6,7].map(d=>`<div class="dh">${DIAS[d]}</div>`).join("");
+ const row=i=>i<6?i+2:i+3;
+ SL.forEach((s,i)=>{h+=`<div class="hh num" style="grid-row:${row(i)};grid-column:1"><b>${s[0]}</b>${hm(s[1])}</div>`;for(let d=2;d<=7;d++)h+=`<button class="c${ac(d,i,i)?" ac":""}" data-sl="${d}-${i}-${i}" style="grid-row:${row(i)};grid-column:${d}" aria-label="${DIAS[d]} ${s[0]}, ver turmas"></button>`});
+ h+=`<div class="br" style="grid-row:8">intervalo</div>`;
+ for(let d=2;d<=7;d++){let i=0;while(i<12){const k=(m[d+"-"+i]||[]).slice().sort().join("|");if(!k){i++;continue}let j=i;while(j+1<12&&j!==5&&(m[d+"-"+(j+1)]||[]).slice().sort().join("|")===k)j++;
+  const ids=k.split("|");const pos=`grid-column:${d};grid-row:${row(i)}/${row(j)+1}`;
+  if(ids.length>1)h+=`<button class="blk cf${ac(d,i,j)?" ac":""}${st.fresh&&ids.some(x=>x===st.fresh||byId[x].c===byId[st.fresh].c)?" nova":""}" data-sl="${d}-${i}-${j}" style="${pos}"><b>Choque</b><span>${esc(ids.map(x=>byId[x].c).join(" × "))}</span></button>`;
+  else{const t=byId[ids[0]];h+=`<button class="blk ${cor(t.id)}${ac(d,i,j)?" ac":""}${t.id===st.fresh?" nova":""}" data-sl="${d}-${i}-${j}" style="${pos}" title="${esc(t.n)} · T${esc(t.t)} · ${esc(hora(t))} · ${esc(prof(t))} · ${esc(local(t))}"><b>${esc(t.c)}</b><span>${esc(t.n)}</span></button>`}
+  i=j+1}}
+ $("grid").innerHTML=h;rSlot(m);
+ const cf={};st.sel.forEach(a=>st.sel.forEach(b=>{if(a<b){const A=byId[a],B=byId[b];const sl=A.si.filter(x=>B.si.some(y=>y.d===x.d&&y.i===x.i));if(sl.length)cf[a+"|"+b]=sl}}));
+ const ks=Object.keys(cf);
+ $("choques").innerHTML=ks.length?`<div class="alert">${ks.length===1?"1 choque de horário":ks.length+" choques de horário"}<ul>${ks.map(k=>{const[a,b]=k.split("|");const sl=cf[k];return `<li>${esc(byId[a].n)} (T${esc(byId[a].t)}) e ${esc(byId[b].n)} (T${esc(byId[b].t)}): ${esc([...new Set(sl.map(x=>DIAS[x.d]))].join(", "))}, ${esc(sl.map(x=>SL[x.i][0]).filter((v,i,a)=>a.indexOf(v)===i).join(" "))}</li>`}).join("")}</ul></div>`:(st.sel.length?'<p class="ok">Sem choques de horário.</p>':'<p class="ok">Toque numa turma da lista para colocá-la na grade.</p>');
+ $("sel").innerHTML=st.sel.length?`<h3>Turmas escolhidas</h3>`+st.sel.map(id=>{const t=byId[id];return `<div class="si"><i class="${cor(id)}"></i><div><div><b>${esc(t.c)}</b> ${esc(t.n)} · T${esc(t.t)}</div><div class="ti">${esc(hora(t))} · ${esc(prof(t))} · ${esc(local(t))} · ${t.ch}h</div></div><button class="rm" data-rm="${esc(id)}" aria-label="Remover ${esc(t.n)}">×</button></div>`}).join(""):"";
+ const hs=st.sel.reduce((a,id)=>a+byId[id].ch,0),au=st.sel.reduce((a,id)=>a+byId[id].si.length,0);
+ $("stats").innerHTML=`<div><dd class="num">${st.sel.length}</dd><dt>turmas</dt></div><div><dd class="num">${hs}h</dd><dt>carga horária</dt></div><div><dd class="num">${au}</dd><dt>aulas por semana</dt></div><div class="${ks.length?"bad":""}"><dd class="num">${ks.length}</dd><dt>${ks.length===1?"choque":"choques"}</dt></div>`;
+ $("vG").textContent=`Minha grade (${st.sel.length})`+(ks.length?" ⚠":"");st.fresh=null}
+function rChips(){const L=[["all","Todos"],...(st.H?[["falta","Faltam para mim"]]:[]),...[1,2,3,4,5,6,7,8,9,10].map(p=>[p,p+"º"]),["opt","Optativas"],[0,"Eletivas"]];
+ if(st.per==="falta"&&!st.H)st.per="all";
+ $("chips").innerHTML=L.map(([v,l])=>`<button data-p="${v}" aria-pressed="${st.per===v}">${l}</button>`).join("")}
+const IUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
+function turmasDe(p){return D.filter(t=>t.c===p.c||t.nn===nn(p.n))}
+function rHist(){const el=$("hist");$("optPaga").hidden=!st.H;$("semPaga").checked=st.semPaga;
+ const inp='<input type="file" id="pdf" accept="application/pdf,.pdf" hidden>';
+ const erro=st.erro?`<div class="err" role="alert">${esc(st.erro)}</div>`:"";
+ if(!st.H){el.innerHTML=`<h2>Seu histórico</h2><p>Envie o PDF do histórico acadêmico do SIGAA e eu escondo o que você já pagou e mostro só o que falta. A leitura acontece neste aparelho: o PDF não é enviado para lugar nenhum e nome, CPF e matrícula não são guardados.</p><label class="btn pri" for="pdf">${IUP}Enviar histórico (PDF)</label>${inp}${erro}`;return}
+ const H=st.H,pend=H.pend.filter(p=>real(p)&&!st.ok.includes(p.c)),
+  sem=pend.filter(p=>!turmasDe(p).length),
+  opt=H.hrs&&H.hrs.opt?H.hrs.opt:null,
+  okOpt=H.mat.filter(m=>st.ok.includes(m.c)&&!H.pend.some(p=>p.c===m.c)).reduce((a,m)=>a+(m.ch||0),0),
+  optPe=opt?Math.max(0,opt.pe-okOpt):null;
+ const linha=p=>{const ts=turmasDe(p),mt=H.mat.some(m=>m.c===p.c);
+  return `<li><div><b>${esc(p.n)}</b> <span class="hint">${esc(p.c)}${p.ch?" · "+p.ch+"h":""}</span></div>${ts.length?'<span class="tag amb">Tem turma em 2027.1</span>':'<span class="tag mut">Sem turma na oferta</span>'}</li>`};
+ const mats=H.mat;
+ el.innerHTML=`<h2>Seu histórico</h2><p class="hint">Lido neste aparelho${H.at?" (emitido em "+esc(H.at)+")":""}. Só ficaram guardados os códigos das disciplinas.</p>
+ <h3>${pend.length?"Obrigatórias que ainda faltam ("+pend.length+")":"Nenhuma obrigatória pendente"}</h3>
+ ${pend.length?`<ul class="res">${pend.map(linha).join("")}</ul>`:""}
+ ${mats.length?`<h3>Cursando agora: já passou em alguma?</h3><p class="hint">O histórico não traz a nota de quem está matriculado. Marque as que você já sabe que passou e elas saem da lista de faltas.</p>${mats.map(m=>`<label class="ck"><input type="checkbox" data-ok="${esc(m.c)}"${st.ok.includes(m.c)?" checked":""}><span>${esc(m.n)} <span class="hint">${esc(m.c)}${m.ch?" · "+m.ch+"h":""}${H.pend.some(p=>p.c===m.c)?"":" · optativa"}</span></span></label>`).join("")}`:""}
+ ${opt?`<h3>Carga horária</h3><p class="hint num" style="margin:0">Optativas: faltam ${optPe}h de ${opt.ex}h${okOpt?" (contando as que você marcou)":""}.${H.hrs.comp?" Complementares: faltam "+H.hrs.comp.pe+"h.":""}${sem.length?" Sem turma em 2027.1: "+sem.map(p=>esc(p.n)).join(", ")+".":""}</p>`:""}
+ <p class="hint" style="margin:10px 0 0">TCC e Estágio Supervisionado ficam de fora desta lista: não são disciplinas com turma na oferta.</p>
+ <div class="acts"><button class="btn pri" id="vFalta">Ver só o que falta</button><label class="btn" for="pdf">${IUP}Trocar PDF</label>${inp}<button class="btn" id="rmHist">Remover histórico</button></div>${erro}`}
+function rView(){$("main").dataset.v=st.v;$("vL").setAttribute("aria-pressed",st.v==="lista");$("vG").setAttribute("aria-pressed",st.v==="grade")}
+function render(){calc();rHist();rChips();rLista();rGrade();rView()}
+/* leitura do PDF do histórico (tudo local, pdf.js só é baixado ao enviar um arquivo) */
+function loadPdf(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const s=document.createElement("script");s.src=PDFJS;s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;ok(pdfjsLib)};s.onerror=()=>no(new Error("lib"));document.head.appendChild(s)})}
+async function lerPdf(file){const lib=await loadPdf(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+ for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();pages.push(tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],p:p-1})))}
+ return parseHist(pages)}
+const CODE=/^[A-Z]{2,5}\d{3,4}$/,OKS=/^(APR|APRM|CUMPRIU|CUMP|DISP|TRANS|INCORP)$/,MATS=/^(MATRICULADO|MATR)$/;
+function linhas(its){const L=[];[...its].sort((a,b)=>b.y-a.y||a.x-b.x).forEach(i=>{const l=L.find(l=>Math.abs(l.y-i.y)<3);if(l)l.it.push(i);else L.push({y:i.y,it:[i]})});return L.map(l=>({y:l.y,t:l.it.sort((a,b)=>a.x-b.x).map(i=>i.s).join(" "),it:l.it}))}
+const SITS=/^(APR|APRM|REP|REPN|REPF|REPMF|CUMPRIU|CUMP|DISP|TRANS|INCORP|TRANC|TRANCADO|MATRICULADO|MATR|CANC|REC)$/;
+/* a situação pode quebrar em duas linhas na célula (MATRICUL + ADO): testa cada pedaço e cada par vizinho, vence o mais perto da linha */
+function situacao(fr,y){const f=fr.map(i=>({s:i.s.toUpperCase().replace(/[^A-Z]/g,""),y:i.y})).filter(a=>a.s).sort((a,b)=>b.y-a.y),c=[];
+ f.forEach((a,k)=>{c.push([a.s,Math.abs(a.y-y)]);if(f[k+1])c.push([a.s+f[k+1].s,Math.abs((a.y+f[k+1].y)/2-y)])});
+ const m=c.filter(x=>SITS.test(x[0])).sort((a,b)=>a[1]-b[1])[0];return m?m[0]:""}
+function parseHist(pages){const all=pages.flat();
+ if(!all.some(i=>/Hist.rico Acad.mico/i.test(i.s)))throw new Error("nao-historico");
+ const zone={};all.forEach(i=>{if(/Obrigat.rios Pendentes/i.test(i.s))zone[i.p]=Math.min(zone[i.p]??1e9,i.y)});
+ const inPend=i=>i.p in zone&&i.y<zone[i.p]-1;
+ const pend=[];const pz=all.filter(inPend);
+ linhas(pz).forEach(l=>{const m=l.t.match(/^([A-Z]{2,5}\d{3,4})\s+(.+?)\s+(?:(Matriculado)\s+)?(\d+)\s*h$/i);if(m)pend.push({c:m[1],n:m[2].trim(),ch:+m[4],m:!!m[3]})});
+ const hrs={};const chl=linhas(all.filter(i=>/Integralizado|Exigido|Pendente/.test(i.s)||i.p in zone));
+ ["Exigido","Integralizado","Pendente"].forEach(lab=>{const k={Exigido:"ex",Integralizado:"in",Pendente:"pe"}[lab];
+  all.filter(i=>i.s===lab).forEach(a=>{const nums=all.filter(i=>i.p===a.p&&Math.abs(i.y-a.y)<3&&i.x>a.x&&/^\d+\s*h?$/.test(i.s)).sort((u,v)=>u.x-v.x).map(i=>parseInt(i.s));
+   if(nums.length>=3){hrs.obr=hrs.obr||{};hrs.opt=hrs.opt||{};hrs.comp=hrs.comp||{};hrs.obr[k]=nums[0];hrs.opt[k]=nums[1];hrs.comp[k]=nums[2]}})});
+ const sitX={};all.forEach(i=>{if(i.s==="Situação")sitX[i.p]=i.x});
+ const rows=[];all.filter(i=>CODE.test(i.s)&&!inPend(i)).forEach(a=>{const xs=sitX[a.p]??Math.max(...pages[a.p].map(i=>i.x))-40,band=pages[a.p].filter(i=>Math.abs(i.y-a.y)<=6);
+  const sit=situacao(pages[a.p].filter(i=>i.x>=xs-12&&Math.abs(i.y-a.y)<=11),a.y);
+  const nome=r=>pages[a.p].filter(i=>Math.abs(i.y-a.y)<=r&&i.x>a.x+10&&i.x<xs-60&&!/[a-z]/.test(i.s)&&/[A-ZÀ-Ý]{3}/.test(i.s)&&!/^[\d.,\-\s]+$/.test(i.s)).sort((u,v)=>Math.abs(u.y-a.y)-Math.abs(v.y-a.y))[0];
+  const nm=nome(6)||nome(14);/* células de 3 linhas: o nome fica mais longe do código */
+  const nums=band.filter(i=>/^\d+$/.test(i.s)&&i.x>a.x).sort((u,v)=>u.x-v.x).map(i=>+i.s);
+  if(sit)rows.push({c:a.s,n:nm?nm.s:"",sit,ch:nums[1]||0})});
+ const pc=new Set(),pn=new Set(),mt=new Map();
+ rows.forEach(r=>{if(OKS.test(r.sit)){pc.add(r.c);if(r.n)pn.add(nn(r.n))}else if(MATS.test(r.sit))mt.set(r.c,{c:r.c,n:r.n,ch:r.ch})});
+ all.forEach(i=>{const m=i.s.match(/Cumpriu\s+([A-Z]{2,5}\d{3,4})\s*-\s*(.+?)\s*\(\d+h\)/i);if(m){pc.add(m[1]);pn.add(nn(m[2]))}});
+ mt.forEach((m,c)=>{if(pc.has(c))mt.delete(c)});
+ const at=(all.find(i=>/Emitido em/.test(i.s))?.s.match(/(\d\d\/\d\d\/\d{4})/)||[])[1]||"";
+ if(!rows.length)throw new Error("sem-linhas");
+ return {pc:[...pc],pn:[...pn],mat:[...mt.values()],pend,hrs,at}}
+async function enviar(file){if(!file)return;st.erro="";
+ try{st.H=await lerPdf(file);st.ok=st.ok.filter(c=>st.H.mat.some(m=>m.c===c));st.semPaga=true;save()}
+ catch(e){st.erro=e.message==="nao-historico"?"Esse PDF não parece ser o histórico acadêmico do SIGAA.":e.message==="lib"?"Não consegui baixar o leitor de PDF. Confira a internet e tente de novo.":"Não consegui ler esse PDF. Use o histórico gerado no SIGAA (Emitir histórico)."}
+ render()}
+const ATUAL="18/12/2026";
+const TK="tema-cronograma";
+function tema(t){const e=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t){document.documentElement.dataset.theme=t}document.documentElement.dataset.eff=e;$("tema").setAttribute("aria-pressed",e==="dark")}
+$("tema").onclick=()=>{const n=document.documentElement.dataset.eff==="dark"?"light":"dark";try{localStorage.setItem(TK,n)}catch(e){}tema(n)};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!document.documentElement.dataset.theme)tema()});
+function start(d){let t=null;try{t=localStorage.getItem(TK)}catch(e){}tema(t==="dark"||t==="light"?t:null);try{load(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){}load(d);$("q").value=st.q;$("semChoque").checked=st.hide;render()}
+$("hist").addEventListener("change",e=>{if(e.target.id==="pdf"){enviar(e.target.files[0]);return}const c=e.target.dataset.ok;if(c){st.ok=e.target.checked?[...new Set([...st.ok,c])]:st.ok.filter(x=>x!==c);save();render()}});
+$("hist").addEventListener("click",e=>{if(e.target.closest("#vFalta")){st.per="falta";render();$("hL").scrollIntoView({behavior:"auto"})}if(e.target.closest("#rmHist")){st.H=null;st.ok=[];if(st.per==="falta")st.per="all";save();render()}});
+const hd=$("hist");["dragover","dragenter"].forEach(n=>hd.addEventListener(n,e=>{e.preventDefault();hd.classList.add("drag")}));["dragleave","drop"].forEach(n=>hd.addEventListener(n,e=>{e.preventDefault();hd.classList.remove("drag");if(n==="drop")enviar(e.dataTransfer.files[0])}));
+$("semPaga").addEventListener("change",e=>{st.semPaga=e.target.checked;save();rLista()});
+$("lista").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)toggle(b.dataset.id)});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-sl]");if(!b)return;const v=b.dataset.sl.split("-").map(Number);if(v[1]===v[2]){v[1]=v[1]&~1;v[2]=v[1]+1}st.slot=ac(v[0],v[1],v[2])&&st.slot.join()===v.join()?null:v;rGrade();if(st.slot)$("slot").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+$("slot").addEventListener("click",e=>{if(e.target.closest("#fechaSlot")){st.slot=null;rGrade();return}const b=e.target.closest("[data-id]");if(b)toggle(b.dataset.id)});
+$("sel").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b)toggle(b.dataset.rm)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const v=b.dataset.p;st.per=v==="all"||v==="falta"||v==="opt"?v:+v;render()});
+$("q").addEventListener("input",e=>{st.q=e.target.value;rLista()});
+$("semChoque").addEventListener("change",e=>{st.hide=e.target.checked;rLista()});
+$("vL").onclick=()=>{st.v="lista";rView()};$("vG").onclick=()=>{st.v="grade";rView();scrollTo(0,0)};
+$("limpar").onclick=()=>{if(!st.sel.length)return;const old=st.sel;st.sel=[];save();render();$("msg").innerHTML='Grade limpa. <button class="btn" id="desf">Desfazer</button>';$("desf").onclick=()=>{st.sel=old;save();render();$("msg").textContent=""}};
+function texto(){return "Cronograma 2027.1 · Eng. Civil UFAL\n"+(st.sel.length?st.sel.map(id=>{const t=byId[id];return `${t.c} ${t.n} T${t.t}: ${hora(t)} (${t.h}) · ${prof(t)} · ${local(t)}`}).join("\n"):"(vazio)")}
+function falha(){const a=$("txt");a.value=texto();a.hidden=false;a.select();$("msg").textContent="Não deu para copiar automaticamente. O texto está abaixo: selecione e copie."}
+$("copiar").onclick=()=>{$("txt").hidden=true;try{navigator.clipboard.writeText(texto()).then(()=>{$("msg").textContent="Grade copiada."},falha)}catch(e){falha()}};
+$("zap").onpointerdown=$("zap").onfocus=()=>{$("zap").href="https://wa.me/?text="+encodeURIComponent(texto())};
+/* Excel: aba "Minha grade" (quadro semanal colorido) e aba "Turmas" (lista). ExcelJS só é baixado ao clicar. */
+function lib(u){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)})}
+const XC=[["DCE8FA","0B3A75"],["D9F2FB","00597F"],["DFF3E4","1E5B32"],["FFF0CC","7A4B00"],["EADFF7","472A78"],["FBE3EE","7A1F4B"],["E3ECD3","3F5A16"],["E8E4DC","4A4338"]];
+async function excel(){
+ const msg=$("msg");msg.textContent="Montando o Excel…";
+ try{if(!window.ExcelJS)await lib("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js")}catch(e){msg.textContent="Não consegui baixar o gerador de Excel. Confira a internet.";return}
+ const wb=new ExcelJS.Workbook();wb.creator="Edgar Palmeira";wb.title="Cronograma 2027.1 · Engenharia Civil · CTEC UFAL";
+ const AZ="FF144A8D",AZE="FF0B2F5C",borda={style:"thin",color:{argb:"FF8FA8C8"}},forte={style:"medium",color:{argb:"FF144A8D"}},bs={top:borda,left:borda,bottom:borda,right:borda},bh={top:forte,left:forte,bottom:forte,right:forte};
+ const topo=(w,titulo,sub,n)=>{w.mergeCells(1,1,1,n);w.mergeCells(2,1,2,n);w.mergeCells(3,1,3,n);
+  const a=w.getCell(1,1);a.value=titulo;a.font={name:"Calibri",size:20,bold:true,color:{argb:"FFFFFFFF"}};a.fill={type:"pattern",pattern:"solid",fgColor:{argb:AZ}};a.alignment={vertical:"middle",indent:1};
+  const b=w.getCell(2,1);b.value=sub;b.font={name:"Calibri",size:11,color:{argb:"FFD5E6FB"}};b.fill={type:"pattern",pattern:"solid",fgColor:{argb:AZ}};b.alignment={vertical:"middle",indent:1};
+  const c=w.getCell(3,1);c.value="Página não oficial, feita por Edgar Palmeira · dados do SIGAA atualizados em "+(typeof ATUAL==="string"?ATUAL:"")+" · confira no SIGAA antes da matrícula · pré-requisitos não considerados";c.font={name:"Calibri",size:9,italic:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF007BB1"}};c.alignment={vertical:"middle",indent:1};
+  w.getRow(1).height=36;w.getRow(2).height=20;w.getRow(3).height=18};
+ /* aba 1: quadro semanal */
+ const g=wb.addWorksheet("Minha grade",{views:[{showGridLines:false}],pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:1}});
+ g.columns=[{width:11},...[2,3,4,5,6,7].map(()=>({width:25}))];
+ topo(g,"Cronograma 2027.1","Engenharia Civil · CTEC · UFAL, Maceió",7);
+ const head=g.getRow(5);head.values=["",...[2,3,4,5,6,7].map(d=>DIAS[d])];head.height=22;
+ head.eachCell({includeEmpty:true},c=>{c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:AZE}};c.alignment={horizontal:"center",vertical:"middle"};c.border=bh});
+ const row=i=>i<6?6+i:7+i;
+ SL.forEach((sl,i)=>{const r=g.getRow(row(i));r.height=30;const c=r.getCell(1);c.value=sl[0]+"\n"+hm(sl[1]);c.font={bold:true,size:10,color:{argb:"FF4A5A70"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEEF3FA"}};c.border=bs;
+  for(let d=2;d<=7;d++)g.getCell(row(i),d).border=bs});
+ g.mergeCells(12,1,12,7);const iv=g.getCell(12,1);iv.value="INTERVALO";iv.font={size:8,bold:true,color:{argb:"FF6B7A90"}};iv.alignment={horizontal:"center"};iv.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE3EAF4"}};g.getRow(12).height=14;
+ const m=ocup(),cods=[...new Set(st.sel.map(i=>byId[i].c))];
+ for(let d=2;d<=7;d++){let i=0;while(i<12){const k=(m[d+"-"+i]||[]).slice().sort().join("|");if(!k){i++;continue}let j=i;while(j+1<12&&j!==5&&(m[d+"-"+(j+1)]||[]).slice().sort().join("|")===k)j++;
+  const ids=k.split("|");let txt,fill,fonte;
+  if(ids.length>1){txt="CHOQUE\n"+ids.map(x=>byId[x].c).join(" × ");fill="FFFFD9B0";fonte="FF8A3A00"}
+  else{const t=byId[ids[0]],q=XC[cods.indexOf(t.c)%8];txt=t.c+" · T"+t.t+"\n"+t.n+"\n"+local(t);fill="FF"+q[0];fonte="FF"+q[1]}
+  if(j>i)g.mergeCells(row(i),d,row(j),d);const c=g.getCell(row(i),d);c.value=txt;c.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};c.font={size:10,bold:true,color:{argb:fonte}};c.alignment={wrapText:true,vertical:"middle",horizontal:"center"};c.border=bs;i=j+1}}
+ for(let r=6;r<=18;r++){if(r===12)continue;for(let d=1;d<=7;d++){const c=g.getCell(r,d),b={...c.border};if(d===1)b.left=forte;if(d===7)b.right=forte;if(r===6)b.top=forte;if(r===18)b.bottom=forte;if(d===1)b.right=forte;c.border=b}}
+ const tot=st.sel.reduce((a,id)=>a+byId[id].ch,0);
+ g.mergeCells(20,1,20,7);const rd=g.getCell(20,1);rd.value=`${st.sel.length} turma${st.sel.length===1?"":"s"} · ${tot}h de carga horária`;rd.font={bold:true,color:{argb:AZ}};rd.alignment={horizontal:"left",indent:1};
+ /* aba 2: lista de turmas escolhidas */
+ const l=wb.addWorksheet("Turmas escolhidas",{views:[{showGridLines:false,state:"frozen",ySplit:5}]});
+ l.columns=[{width:11},{width:42},{width:8},{width:34},{width:28},{width:34},{width:13},{width:8}];
+ topo(l,"Turmas escolhidas","Engenharia Civil · CTEC · UFAL, Maceió · 2027.1",8);
+ const h2=l.getRow(5);h2.values=["Código","Disciplina","Turma","Horário","Docente","Local","Cód. SIGAA","CH"];h2.height=22;
+ h2.eachCell(c=>{c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:AZE}};c.alignment={vertical:"middle"};c.border=bh});
+ st.sel.map(id=>byId[id]).sort((a,b)=>a.n.localeCompare(b.n)).forEach((t,n)=>{const r=l.addRow([t.c,t.n,t.t,hora(t),prof(t),local(t),t.h,t.ch]);r.height=20;r.eachCell(c=>{c.border=bs;c.alignment={vertical:"middle",wrapText:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:n%2?"FFF4F8FD":"FFFFFFFF"}}});r.getCell(1).font={bold:true,color:{argb:AZ}}});
+ const nl=st.sel.length;l.autoFilter={from:{row:5,column:1},to:{row:5+nl,column:8}};for(let c=1;c<=8;c++){const x=l.getCell(5+nl,c);x.border={...x.border,bottom:forte}}
+ l.getRow(6+nl+1).getCell(1).value="Total: "+tot+"h";l.getRow(6+nl+1).getCell(1).font={bold:true,color:{argb:AZ}};
+ const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),nome="cronograma-2027-1-eng-civil.xlsx";
+ try{const dl=await window.claude?.use?.("downloads");if(dl){await dl.save({filename:nome,data:blob});msg.textContent="Excel pronto.";return}}catch(e){if(e&&/declin|cancel|denied/i.test(String(e.code||e.message))){msg.textContent="Download cancelado.";return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg.textContent="Excel pronto."}
+$("xls").onclick=()=>{if(!st.sel.length){$("msg").textContent="Escolha ao menos uma turma para exportar.";return}excel()};
+
+addEventListener("claude:export",e=>e.detail.setRows("#lista",D.map(t=>({"Grupo":GT(t.g),"Código":t.c,"Disciplina":t.n,"Turma":t.t,"Horário SIGAA":t.h,"Horário":hora(t),"Docente":prof(t),"Local":local(t),"Carga horária":t.ch+"h","Vagas":t.v??"","Na minha grade":st.sel.includes(t.id)?"sim":""}))));
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="/"){e.preventDefault();$("q").focus()}else if(e.key==="Escape"&&st.slot){st.slot=null;rGrade()}});
+window.__t={parseHist,get st(){return st}};
+window.claude?.hot?.snapshot?.(()=>({sel:st.sel,q:st.q,per:st.per,hide:st.hide,v:st.v}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
